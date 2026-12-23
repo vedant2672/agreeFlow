@@ -728,10 +728,13 @@ export default function Home() {
               paste the server URL below, choose No sign in, and enable the tools.
             </p>
             {mcpUrl ? (
-              <button type="button" className="primary" onClick={() => copy(mcpUrl)}>
-                <Copy />
-                {db.mcpOpen ? 'Copy MCP URL' : 'Copy private MCP URL'}
-              </button>
+              <>
+                <p className="url-box">{mcpUrl}</p>
+                <button type="button" className="primary" onClick={() => copy(mcpUrl)}>
+                  <Copy />
+                  {db.mcpOpen ? 'Copy MCP URL' : 'Copy private MCP URL'}
+                </button>
+              </>
             ) : (
               <p>Configure MCP_TOKEN first.</p>
             )}
