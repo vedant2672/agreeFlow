@@ -118,13 +118,45 @@ svg {
   stroke-width: 1.9;
 }
 
+body.client-mode {
+  background: #f1f5f9;
+}
+
 header {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-soft);
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+}
+
+header.header-client {
+  background: #173a54;
+  border-bottom-color: #122f45;
+  color: #ffffff;
+}
+
+header.header-client .logo {
+  color: #ffffff;
+}
+
+header.header-client .logo span {
+  background: rgba(255, 255, 255, 0.14);
+  color: #9fd4ff;
+}
+
+header.header-client .role-sep {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+header.header-client .role-label {
+  color: #ffffff;
+}
+
+header.header-client .nav-meta {
+  color: #cbe0f2;
 }
 
 nav,
@@ -167,6 +199,97 @@ nav .row {
 .logo svg {
   width: 19px;
   height: 19px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.role-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  flex: none;
+}
+
+.role-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent-hover);
+  white-space: nowrap;
+}
+
+.role-short {
+  display: none;
+}
+
+.role-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  border-radius: var(--radius-md);
+  margin-bottom: 20px;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  border: 1px solid #c6dfd2;
+  background: #e6f1eb;
+  color: #12362c;
+}
+
+.role-banner svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.role-banner strong {
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.role-banner span {
+  color: #355449;
+}
+
+.role-banner-client {
+  margin-top: 28px;
+  background: #e3edf7;
+  border-color: #bfd2e6;
+  color: #13344d;
+}
+
+.role-banner-client span {
+  color: #33536d;
+}
+
+.client-mode .primary {
+  background: #1b527b;
+  border-color: #1b527b;
+}
+
+.client-mode .primary:hover {
+  background: #143f60;
+  border-color: #143f60;
+}
+
+.client-mode .strip {
+  background: #e8f0f7;
+}
+
+.client-footnote {
+  font-size: var(--text-sm);
+  color: #486277;
+  margin-top: 14px;
+}
+
+.section-hint {
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
 }
 
 .nav-meta {
@@ -787,6 +910,29 @@ aside button {
 
   .nav-meta {
     display: none;
+  }
+
+  .role-full {
+    display: none;
+  }
+
+  .role-short {
+    display: inline;
+  }
+
+  .role-banner {
+    align-items: flex-start;
+    padding: 12px 14px;
+  }
+
+  .role-banner strong {
+    display: block;
+    margin-right: 0;
+    margin-bottom: 2px;
+  }
+
+  .role-banner-client {
+    margin-top: 20px;
   }
 
   .title {

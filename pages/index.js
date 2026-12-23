@@ -1,4 +1,5 @@
 import {useState, useEffect, useCallback} from 'react'
+import Head from 'next/head'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -19,6 +20,8 @@ import {
   RefreshCw,
   Trash2,
   RotateCcw,
+  Briefcase,
+  UserCheck,
 } from 'lucide-react'
 
 const money = n => '₹' + n.toLocaleString('en-IN')
@@ -265,6 +268,55 @@ function Overview({items, totalCount, go}) {
   )
 }
 
+function RoleBanner({p, client}) {
+  if (client) {
+    let hint = 'Review the proposal details below.'
+    if (p?.state === 'In review') {
+      hint = 'No login needed. Review the scope below, then approve, decline, or request changes.'
+    } else if (p?.state === 'Approved' && hasPendingChange(p)) {
+      hint = 'Original scope is locked. Review the pending scope change below.'
+    } else if (p?.state === 'Approved') {
+      hint = 'Proposal approved and locked. Request extra work below if your needs change.'
+    } else if (p?.state === 'Revision requested') {
+      hint = 'Your change note was sent. Waiting for an updated proposal.'
+    } else if (p?.state === 'Declined') {
+      hint = 'You declined this proposal. Waiting for any revised version.'
+    }
+    return (
+      <div className="role-banner role-banner-client">
+        <UserCheck />
+        <div>
+          <strong>Viewing as Client{p ? ` (${p.client})` : ''}</strong>
+          <span>{hint}</span>
+        </div>
+      </div>
+    )
+  }
+
+  let hint = 'Create a draft below, then mark it ready when it is time to share with the client.'
+  if (p?.state === 'Draft') {
+    hint = 'Private draft. Edit details below or click Ready for review to generate the client link.'
+  } else if (p?.state === 'In review') {
+    hint = `Waiting on ${p.client} to approve, decline, or request changes.`
+  } else if (p?.state === 'Approved') {
+    hint = 'Scope locked. Quote additional paid work below whenever the client asks for extras.'
+  } else if (p?.state === 'Revision requested') {
+    hint = 'Update the proposal using the client note in Activity, then submit for review again.'
+  } else if (p?.state === 'Declined') {
+    hint = 'Revise the scope or pricing and submit for review again when ready.'
+  }
+
+  return (
+    <div className="role-banner">
+      <Briefcase />
+      <div>
+        <strong>Viewing as Owner (service provider)</strong>
+        <span>{hint}</span>
+      </div>
+    </div>
+  )
+}
+
 function Details({p, client, send}) {
   const approved = p.state === 'Approved'
   const pending = p.state === 'In review'
@@ -346,6 +398,11 @@ function Details({p, client, send}) {
       {approved && (
         <article className="card paper">
           <h2>Scope changes</h2>
+          <p className="section-hint">
+            {client
+              ? 'Additional work proposed by the service provider for your approval.'
+              : `Quote additional work for ${p.client} to approve before starting.`}
+          </p>
           {p.changes.map(c => (
             <section key={c.id}>
               <div className="between">
@@ -487,6 +544,11 @@ export default function Home() {
   }, [toast])
 
   useEffect(() => {
+    document.body.classList.toggle('client-mode', Boolean(client))
+    return () => document.body.classList.remove('client-mode')
+  }, [client])
+
+  useEffect(() => {
     if (!panel) return
     const onKey = e => {
       if (e.key === 'Escape') setPanel(false)
@@ -558,13 +620,27 @@ export default function Home() {
   const mcpUrl = db?.mcpOpen ? origin + '/api/mcp' : db?.mcp ? origin + '/api/mcp/' + db.mcp : ''
   const edit = p && !client && !['Approved', 'In review'].includes(p.state)
 
+  const pageTitle = client
+    ? `Client portal${p ? ` · ${p.client}` : ''} · AgreeFlow`
+    : 'Owner workspace · AgreeFlow'
+
   return (
     <>
-      <header>
+      <Head>
+        <title>{pageTitle}</title>
+      </Head>
+      <header className={client ? 'header-client' : ''}>
         <nav className="between">
-          <Logo />
+          <div className="brand-group">
+            <Logo />
+            <span className="role-sep" aria-hidden="true" />
+            <span className="role-label">
+              <span className="role-full">{client ? 'Client portal' : 'Owner workspace'}</span>
+              <span className="role-short">{client ? 'Client' : 'Owner'}</span>
+            </span>
+          </div>
           {client ? (
-            <span className="nav-meta">Client review</span>
+            p && <span className="nav-meta">For {p.client}</span>
           ) : (
             db?.items && (
               <div className="row">
@@ -624,6 +700,8 @@ export default function Home() {
               </div>
             )}
 
+            <RoleBanner p={p} client={client} />
+
             <div className="layout">
               <div>
                 {!p ? (
@@ -644,13 +722,18 @@ export default function Home() {
                 ) : (
                   <Details key={p.rev} p={p} client={client} send={send} />
                 )}
+                {client && p && (
+                  <p className="client-footnote">
+                    Shared privately by the service provider. You can only respond to this proposal and any pending scope changes.
+                  </p>
+                )}
               </div>
 
               <aside>
                 {p && !client && p.state !== 'Draft' && (
                   <div className="card">
-                    <h2>Client review</h2>
-                    <p>Anyone with this link can review and respond. Share it privately.</p>
+                    <h2>Share with {p.client}</h2>
+                    <p>Send this private link so {p.client} can review and respond in the client portal.</p>
                     <button type="button" className="primary" onClick={() => copy(clientUrl)}>
                       <Copy />
                       Copy client link
@@ -661,7 +744,7 @@ export default function Home() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Open portal <ArrowUpRight />
+                      Open client portal <ArrowUpRight />
                     </a>
                   </div>
                 )}
