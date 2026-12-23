@@ -757,9 +757,10 @@ export default function Home() {
             db?.items && (
               <div className="row">
                 {db.local && <span className="nav-meta">Local preview</span>}
-                <button type="button" onClick={() => setPanel(true)}>
+                <button type="button" className="nav-claude-btn" aria-label="Connect Claude" onClick={() => setPanel(true)}>
                   <Plug />
-                  Connect Claude
+                  <span className="role-full">Connect Claude</span>
+                  <span className="role-short">Claude</span>
                 </button>
                 {!db.local && !db.open && (
                   <button type="button" aria-label="Sign out" onClick={() => send('logout')}>

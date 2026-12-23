@@ -396,10 +396,11 @@ nav .row {
 }
 
 .latest-label {
+  display: block;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--accent-hover);
-  margin-right: 8px;
+  margin-bottom: 2px;
 }
 
 .client-mode .latest-label {
@@ -1093,10 +1094,32 @@ aside button {
 
   nav {
     height: 64px;
+    gap: 10px;
+  }
+
+  .brand-group {
+    gap: 8px;
   }
 
   .logo {
-    font-size: 1.1875rem;
+    font-size: 1.0625rem;
+    gap: 7px;
+  }
+
+  .logo span {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .role-sep {
+    height: 18px;
+  }
+
+  .nav-claude-btn {
+    white-space: nowrap;
+    padding: 8px 12px;
+    gap: 6px;
   }
 
   .nav-meta {
