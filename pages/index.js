@@ -226,6 +226,11 @@ function Overview({items, totalCount, go}) {
                 <span>
                   <strong>{p.title}</strong>
                   <em className="subline">{p.client}</em>
+                  {p.history[0] && (
+                    <span className="table-latest" title={p.history[0].text}>
+                      {p.history[0].text}
+                    </span>
+                  )}
                 </span>
               </span>
               <span className="status-stack">
@@ -265,6 +270,113 @@ function Overview({items, totalCount, go}) {
         )}
       </div>
     </>
+  )
+}
+
+function ProgressStrip({p}) {
+  const pendingChanges = p.changes.filter(c => c.state === 'Pending').length
+  const approvedChanges = p.changes.filter(c => c.state === 'Approved').length
+  const latest = p.history[0]
+
+  const steps = [
+    {
+      label: 'Draft',
+      cls: p.state === 'Draft' ? 'current' : 'done',
+    },
+    {
+      label:
+        p.state === 'Revision requested'
+          ? 'Changes requested'
+          : p.state === 'Declined'
+          ? 'Declined'
+          : 'Client review',
+      cls:
+        p.state === 'Approved'
+          ? 'done'
+          : p.state === 'In review'
+          ? 'current'
+          : p.state === 'Revision requested'
+          ? 'warn'
+          : p.state === 'Declined'
+          ? 'danger-step'
+          : '',
+    },
+    {
+      label: 'Approved',
+      cls: p.state === 'Approved' ? (p.changes.length ? 'done' : 'current') : '',
+    },
+    {
+      label: pendingChanges
+        ? `Changes (${pendingChanges} pending)`
+        : approvedChanges
+        ? `Changes (${approvedChanges} approved)`
+        : 'Scope changes',
+      cls: p.state === 'Approved' && p.changes.length ? (pendingChanges ? 'warn' : 'current') : '',
+    },
+  ]
+
+  return (
+    <div className="card progress-card">
+      <div className="steps-row" aria-label="Project progress">
+        {steps.map(s => (
+          <div key={s.label} className={'step-item ' + s.cls}>
+            <div className="step-bar" />
+            <span className="step-name">{s.label}</span>
+          </div>
+        ))}
+      </div>
+      {latest && (
+        <div className="latest-strip">
+          <div>
+            <span className="latest-label">Latest activity</span>
+            <strong>{latest.text}</strong>
+          </div>
+          <em>{date(latest.at)}</em>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function SettingsCard({p}) {
+  const extraPrice = total(p, 'price') - p.price
+  const extraDays = total(p, 'days') - p.days
+  const pendingChanges = p.changes.filter(c => c.state === 'Pending').length
+  const createdLine = p.history[p.history.length - 1]?.text || ''
+  const source = createdLine.replace(/^Proposal created via\s+/i, '') || 'Dashboard'
+  const scopeStatus =
+    p.state === 'Approved'
+      ? 'Locked'
+      : p.state === 'In review'
+      ? 'Read-only in review'
+      : 'Editable'
+
+  const rows = [
+    ['Project ID', p._id],
+    ['Revision', `v${p.rev + 1}`],
+    ['Created via', source],
+    ['Original scope', `${money(p.price)} · ${p.days} days`],
+    [
+      'Approved extras',
+      extraPrice || extraDays ? `+${money(extraPrice)} · +${extraDays} days` : 'None yet',
+    ],
+    ['Scope editing', scopeStatus],
+    ...(pendingChanges ? [['Pending changes', String(pendingChanges)]] : []),
+    ['Last updated', date(p.updated)],
+  ]
+
+  return (
+    <div className="card">
+      <h2>Project settings</h2>
+      <dl className="settings-list">
+        {rows.map(([k, v]) => (
+          <div className="settings-row" key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }
 
@@ -701,6 +813,7 @@ export default function Home() {
             )}
 
             <RoleBanner p={p} client={client} />
+            {p && <ProgressStrip p={p} />}
 
             <div className="layout">
               <div>
@@ -750,20 +863,34 @@ export default function Home() {
                 )}
 
                 {p ? (
-                  <div className="card">
-                    <h2 className="row">
-                      <History />
-                      Activity
-                    </h2>
-                    <div className="history-list">
-                      {p.history.map((h, i) => (
-                        <div className="history-item" key={i}>
-                          {h.text}
-                          <em>{date(h.at)}</em>
+                  <>
+                    <SettingsCard p={p} />
+                    <div className="card">
+                      <h2 className="row">
+                        <History />
+                        Activity
+                      </h2>
+                      {p.history[0] && (
+                        <div className="history-latest">
+                          {p.history[0].text}
+                          <em>Latest · {date(p.history[0].at)}</em>
                         </div>
-                      ))}
+                      )}
+                      {p.history.length > 1 && (
+                        <>
+                          <div className="history-subhead">Earlier activity</div>
+                          <div className="history-list">
+                            {p.history.slice(1).map((h, i) => (
+                              <div className="history-item" key={i}>
+                                {h.text}
+                                <em>{date(h.at)}</em>
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      )}
                     </div>
-                  </div>
+                  </>
                 ) : (
                   <div className="card">
                     <h2>Start with a draft</h2>
